@@ -1470,16 +1470,26 @@ class NAIGENScriptBase(scripts.Script):
                 self.reference_fidelity.append(fid)
                 self.reference_strengths.append(vstr)
                 
-                if self.isV5: self.reference_images.append(image)
-                else: self.reference_images.append(txt)
+                if image is not None:
+                    if shared.opts.data.get('save_init_img',False):
+                        p.extra_generation_params[f'{PREFIX} Reference Hash {i}'] = self.save_init_img(image)
+                        
+                        
+                if not self.isV5: self.reference_images.append(txt)
+                else:
+                    if image.width * image.height > 16777216:
+                        ratio = 16777216/ (image.width * image.height)
+                        image = image.resize((math.floor( image.width * ratio) , math.floor (image.height * ratio)),Image.Resampling.LANCZOS)
+                    
+                    if max(image.width , image.height ) > 16383:
+                        if image.width > image.height: image = image.resize((16383 , math.floor (16383 * (image.height/image.width))),Image.Resampling.LANCZOS)
+                        else: image = image.resize((math.floor( 16383 * (image.width/image.height)) , 16383),Image.Resampling.LANCZOS)
+                    
+                    self.reference_images.append(image)
             
                 p.extra_generation_params[f'{PREFIX} Reference Strength {i}'] = self.reference_strengths[-1]
                 p.extra_generation_params[f'{PREFIX} Reference Fidelity {i}'] = self.reference_fidelity[-1]
                 p.extra_generation_params[f'{PREFIX} Reference Caption {i}'] = self.reference_captions[-1]
-                
-                if image is not None:
-                    if shared.opts.data.get('save_init_img',False):
-                        p.extra_generation_params[f'{PREFIX} Reference Hash {i}'] = self.save_init_img(image)
 
         if self.use_v4_vibe:
             vids, ies, sts, ens = [args[-(self.vibe_field_count+self.vibe_field_count_v4):-self.vibe_field_count][i*self.vibe_count_v4:(i+1)*self.vibe_count_v4] for i in range(self.vibe_field_count_v4//self.vibe_count_v4)]
