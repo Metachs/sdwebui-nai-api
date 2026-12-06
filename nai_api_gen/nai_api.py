@@ -48,6 +48,8 @@ augment_emotions = ['neutral', 'happy', 'sad', 'angry', 'scared', 'surprised', '
 
 noise_schedule_selections = ["recommended","exponential","polyexponential","karras","native"]
 
+reference_captions_v5 = ["style","character","character&style","character&style_anyoutfit","character_mainoutfit","costume"]
+
 nai_text_tag = ' Text:'
 
 qualPresets = {

@@ -205,8 +205,8 @@ class NAIGENScriptBase(scripts.Script):
                 with gr.Row(variant="compact"):
                     director_reference_image = gr.Image(label=f"Ref {idx}", elem_id=f"director_reference_image_{idx}", show_label=False, source="upload", interactive=True, type="pil", tool="editor", image_mode="RGBA",min_width=164)
                     with gr.Column(min_width=64):
-                        director_reference_caption = gr.Dropdown(label=f'>{idx}',value="character&style",choices=["character&style","character","style",""],type="value", show_label=False)
-                        director_reference_strength=gr.Slider(minimum=-1.0, maximum=1.0, step=0.01, label=f'Strength {idx}', value=1.0,min_width=64)
+                        director_reference_caption = gr.Dropdown(label=f'>{idx}',value=nai_api.reference_captions_v5[0],choices=[*nai_api.reference_captions_v5,""],type="value", show_label=False)
+                        director_reference_strength=gr.Slider(minimum=-1.0, maximum=5.0, step=0.01, label=f'Strength {idx}', value=1.0,min_width=64)
                         director_reference_fidelity=gr.Slider(minimum=0.0, maximum=1.0, step=0.01, label=f'Fidelity {idx}', value=1.0,min_width=64)
 
                 director_reference_image_text=gr.Textbox(label=f"Reference Image Text Data {idx}", visible = False, value = "")
@@ -1470,7 +1470,8 @@ class NAIGENScriptBase(scripts.Script):
                 self.reference_fidelity.append(fid)
                 self.reference_strengths.append(vstr)
                 
-                self.reference_images.append(txt)
+                if self.isV5: self.reference_images.append(image)
+                else: self.reference_images.append(txt)
             
                 p.extra_generation_params[f'{PREFIX} Reference Strength {i}'] = self.reference_strengths[-1]
                 p.extra_generation_params[f'{PREFIX} Reference Fidelity {i}'] = self.reference_fidelity[-1]
